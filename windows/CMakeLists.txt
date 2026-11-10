@@ -43,6 +43,11 @@ function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_options(${TARGET} PRIVATE /EHsc)
   target_compile_definitions(${TARGET} PRIVATE "_HAS_EXCEPTIONS=0")
   target_compile_definitions(${TARGET} PRIVATE "$<$<CONFIG:Debug>:_DEBUG>")
+  # VS2026 (MSVC v144) turned <experimental/coroutine> into a hard error
+  # (STL1011). Several plugins (flutter_inappwebview_windows,
+  # permission_handler_windows) still use it. Silence it via a compile
+  # definition so `flutter build windows` works without the CL env var.
+  target_compile_definitions(${TARGET} PRIVATE "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")
 endfunction()
 
 # Flutter library and tool build rules.
@@ -61,6 +66,20 @@ target_compile_options(${BINARY_NAME} PRIVATE /utf-8)
 
 
 include(flutter/generated_plugins.cmake)
+
+# VS2026 (MSVC v144) turned <experimental/coroutine> into a hard error (STL1011).
+# Some plugins (flutter_inappwebview_windows, permission_handler_windows) still
+# use it and define their OWN standard-settings function instead of the app's
+# APPLY_STANDARD_SETTINGS above, so that fix does not reach them. Add the silence
+# define directly to those plugin targets. Guarded so a missing target is harmless.
+# (Plugin CMakeLists live under windows/flutter/ephemeral and are regenerated on
+# every build, so they cannot be patched in place.)
+foreach(_plugin flutter_inappwebview_windows_plugin permission_handler_windows_plugin)
+  if(TARGET ${_plugin})
+    target_compile_definitions(${_plugin} PRIVATE
+      "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")
+  endif()
+endforeach()
 
 
 # === Installation ===
