@@ -113,13 +113,10 @@ dependency_overrides:
   # Reuse the app's nlohmann/json CMake target with flutter_inappwebview_linux.
   simple_secure_storage_linux:
     path: packages/simple_secure_storage_linux
-  # Local patched copy of native_toolchain_c: fixes a non-English-Windows bug where
-  # vswhere's UTF-8 output is decoded with the system (GBK) encoding, causing
-  # "FormatException: Control character in string" and "Building native assets failed".
-  # Without this, a clean `flutter pub get` / `flutter pub upgrade` can re-fetch an
-  # upstream version and break the build on non-English Windows.
-  native_toolchain_c:
-    path: third_party/native_toolchain_c
+  # Do not override native_toolchain_c: it is only usable on non-English Windows
+  # from 0.19.6 on, which decodes vswhere's UTF-8 output with a streaming
+  # decoder. Earlier versions use the system (GBK) encoding and fail with
+  # "FormatException: Control character in string" while building native assets.
 
 dev_dependencies:
   flutter_test:
