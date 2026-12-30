@@ -92,6 +92,3 @@ frontend/**/.output/
 frontend/**/.wxt/
 frontend/**/dist/
 frontend/**/node_modules/
-
-# Local build-only workaround: patched native_toolchain_c for non-English Windows
-third_party/native_toolchain_c/
